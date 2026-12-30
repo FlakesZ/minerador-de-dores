@@ -9,7 +9,7 @@ sys.path.insert(0, str(RAIZ / "skill" / "minerador-de-dores" / "scripts"))
 import coletar_youtube as col  # noqa: E402
 from comparar_fichas import tabela  # noqa: E402
 from comum import ler_comentarios  # noqa: E402
-from conferir_ficha import conferir  # noqa: E402
+from conferir_ficha import avisar_fonte_unica, conferir  # noqa: E402
 
 EXEMPLO = RAIZ / "exemplos" / "cachorro-sozinho"
 
@@ -38,6 +38,15 @@ class Ficha(unittest.TestCase):
 
     def test_pega_id_inexistente(self):
         self.erro("| 1 | C014 |", "| 1 | C999 |", "C999 não existe")
+
+    def test_avisa_tema_de_um_video_so(self):
+        ids = [f"C{i:03d}" for i in range(1, 13)]
+        origens = {i: "v1" if n < 6 else "v2" for n, i in enumerate(ids)}
+        ficha = ("## Dores\n| Tema | n | IDs | Trechos |\n|---|---|---|---|\n"
+                 f"| um só | 6 | {', '.join(ids[:6])} | |\n"
+                 f"| espalhado | 6 | {', '.join(ids[3:9])} | |\n")
+        self.assertEqual(avisar_fonte_unica(origens, ficha), ["Dores / um só: 6 de 6 vêm só de v1"])
+        self.assertEqual(avisar_fonte_unica({i: "v1" for i in ids}, ficha), [])
 
     def test_comparacao(self):
         saida = tabela([("a", self.ficha), ("b", self.ficha)])

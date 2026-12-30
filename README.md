@@ -80,7 +80,10 @@ python skill/minerador-de-dores/scripts/conferir_ficha.py exemplos/cachorro-sozi
 
 ## Estado
 
-v0.2. Os scripts passam nos testes, com a API simulada. Ainda falta rodar com comentários reais e publicar o que falhar.
+v0.3. Primeira rodada real em 30/12/2026: 241 comentários de 9 vídeos.
+
+- **O que falhou:** o tema mais citado vinha inteiro de um vídeo só, e nada avisava. Agora a conferência avisa.
+- **O que ainda depende de julgamento:** a classificação é feita por um leitor só. Os scripts conferem contas, IDs e trechos, não se o tema foi bem escolhido.
 
 ## Licença
 

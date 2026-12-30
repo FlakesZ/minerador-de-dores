@@ -7,7 +7,7 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
-from comum import ler_comentarios, normalizar
+from comum import ler_comentarios, ler_origens, normalizar
 
 CATEGORIAS = ("Desejos", "Dores", "Objeções")
 ID = re.compile(r"\bC\d{3,}\b")
@@ -83,13 +83,31 @@ def conferir(comentarios, ficha):
     return erros
 
 
+def avisar_fonte_unica(origens, ficha, minimo=5, fatia=0.8):
+    """Aponta tema com muitos comentários e quase todos do mesmo arquivo (vídeo)."""
+    if len(set(origens.values())) < 2:
+        return []
+    avisos = []
+    for t in ler_temas(ficha):
+        fontes = Counter(origens[i] for i in t["ids"] if i in origens)
+        total = sum(fontes.values())
+        if total < minimo:
+            continue
+        arquivo, n = fontes.most_common(1)[0]
+        if n / total >= fatia:
+            avisos.append(f"{t['categoria']} / {t['tema']}: {n} de {total} vêm só de {arquivo}")
+    return avisos
+
+
 if __name__ == "__main__":
     if len(sys.argv) != 3:
         raise SystemExit(__doc__)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    problemas = conferir(ler_comentarios(sys.argv[1]),
-                         Path(sys.argv[2]).read_text(encoding="utf-8-sig"))
+    texto_ficha = Path(sys.argv[2]).read_text(encoding="utf-8-sig")
+    problemas = conferir(ler_comentarios(sys.argv[1]), texto_ficha)
+    for a in avisar_fonte_unica(ler_origens(sys.argv[1]), texto_ficha):
+        print("AVISO:", a)
     for p in problemas:
         print("ERRO:", p)
     print("Ficha com problema." if problemas else "Ficha confere: contas, IDs e trechos batem.")

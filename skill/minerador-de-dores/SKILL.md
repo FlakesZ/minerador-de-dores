@@ -54,7 +54,7 @@ Antes de tudo, rodar `python scripts/numerar.py <pasta>`: cada comentário ganha
 
    O checklist é triagem, não parecer jurídico.
 6. **Gravar a ficha** em `saidas/<AAAA-MM-DD>_<nicho>.md`. Se já existir, usar `_v2`; nunca sobrescrever.
-7. **Conferir por script:** rodar `python scripts/conferir_ficha.py <pasta> <ficha>`. Ele checa contas, IDs e trechos. Corrigir a ficha até passar; nunca mudar o comentário para a ficha fechar. Se não der para rodar o script, escrever na ficha `CONFERÊNCIA NÃO RODADA`.
+7. **Conferir por script:** rodar `python scripts/conferir_ficha.py <pasta> <ficha>`. Ele checa contas, IDs e trechos. Corrigir a ficha até passar; nunca mudar o comentário para a ficha fechar. Se sair `AVISO` de tema vindo de um vídeo só, marcar o tema na ficha e não usá-lo como o nº 1: ele descreve aquele vídeo, não o nicho. Se não der para rodar o script, escrever na ficha `CONFERÊNCIA NÃO RODADA`.
 8. **Comparar nichos** (só com 2 ou mais fichas): `python scripts/comparar_fichas.py <ficha1> <ficha2>`. Mostrar a tabela com o aviso dela.
 
 ## Formato da ficha
