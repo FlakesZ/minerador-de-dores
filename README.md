@@ -6,15 +6,17 @@ Skill para o Claude que transforma comentários públicos em uma ficha de **dese
 
 ## O que ela faz
 
-1. Lê arquivos `.txt` com um comentário por linha.
+1. Busca comentários de um nicho pela API oficial do YouTube, ou lê arquivos `.txt` que você trouxer.
 2. Descarta spam e tira dados pessoais.
-3. Classifica, conta e ranqueia os temas, e confere se a soma fecha.
+3. Classifica, conta e ranqueia os temas, com o ID de cada comentário.
 4. Propõe 3 ofertas, cada uma ligada aos comentários que a sustentam.
 5. Passa cada oferta por um checklist de conformidade.
+6. Confere a ficha por script: contas, IDs e trechos citados.
+7. Compara dois ou mais nichos lado a lado.
 
 ## O que ela não faz
 
-- **Não coleta comentários.** Você copia ou exporta, respeitando os termos de cada site.
+- **Não raspa páginas.** A coleta automática usa só a API oficial do YouTube. De outros sites, você traz os comentários, respeitando os termos de cada um.
 - **Não diz se um nicho vende.** Comentário mostra incômodo, não compra.
 - **Não dá parecer jurídico.** O checklist é uma triagem.
 
@@ -29,6 +31,16 @@ cp -r minerador-de-dores/skill/minerador-de-dores ~/.claude/skills/
 ```
 
 ## Usar
+
+### Só dizendo o nicho
+
+1. No [Google Cloud](https://console.cloud.google.com/), crie um projeto, ative a **YouTube Data API v3** e crie uma chave de API restrita a ela.
+2. Guarde a chave na variável de ambiente `YOUTUBE_API_KEY`. Nunca a coloque em arquivo do repositório nem na conversa.
+3. Peça ao Claude: `minerar dores do nicho "cachorro que não fica sozinho"`.
+
+O coletor não grava nome, foto nem link de quem comentou, e troca @, e-mail, telefone e link por marcadores. Nomes escritos no meio do texto podem escapar: revise antes de compartilhar. A coleta vale 30 dias; apague as vencidas com `python coletar_youtube.py --limpar`. Quem usa a chave responde pelos [termos da API](https://developers.google.com/youtube/terms/developer-policies).
+
+### Com os seus arquivos
 
 Crie uma pasta com os comentários e um `LEIAME.txt`:
 
@@ -49,9 +61,18 @@ Depois peça ao Claude: `minerar dores da pasta exemplos/cachorro-sozinho`.
 | Dor | Barulho e reclamação de vizinhos | 3 |
 | Objeção | "Não serve para o meu caso" | 5 |
 
+## Testes
+
+Só biblioteca padrão do Python 3.9 ou mais novo:
+
+```bash
+python -m unittest discover -s testes
+python skill/minerador-de-dores/scripts/conferir_ficha.py exemplos/cachorro-sozinho exemplos/cachorro-sozinho/ficha.md
+```
+
 ## Estado
 
-v0.1. Testada só com a amostra sintética. O próximo passo é rodar com comentários reais e publicar o que falhar.
+v0.2. Os scripts passam nos testes, com a API simulada. Ainda falta rodar com comentários reais e publicar o que falhar.
 
 ## Licença
 
