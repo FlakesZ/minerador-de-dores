@@ -38,6 +38,14 @@ cp -r minerador-de-dores/skill/minerador-de-dores ~/.claude/skills/
 2. Guarde a chave na variável de ambiente `YOUTUBE_API_KEY`. Nunca a coloque em arquivo do repositório nem na conversa.
 3. Peça ao Claude: `minerar dores do nicho "cachorro que não fica sozinho"`.
 
+Para coletar sem o Claude, a partir da pasta do repositório:
+
+```bash
+python skill/minerador-de-dores/scripts/coletar_youtube.py "como fazer currículo" --videos 10 --por-video 40
+```
+
+Use um projeto do Google Cloud só para o coletor. Se você já tem outro programa ligado ao YouTube, não reaproveite o projeto dele: os termos pedem um projeto por programa.
+
 O coletor não grava nome, foto nem link de quem comentou, e troca @, e-mail, telefone e link por marcadores. Nomes escritos no meio do texto podem escapar: revise antes de compartilhar. A coleta vale 30 dias; apague as vencidas com `python coletar_youtube.py --limpar`. Quem usa a chave responde pelos [termos da API](https://developers.google.com/youtube/terms/developer-policies).
 
 ### Com os seus arquivos
