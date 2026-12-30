@@ -4,3 +4,4 @@ saidas/
 .env
 .env.*
 *.key
+__pycache__/
