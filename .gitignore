@@ -1,0 +1,6 @@
+# comentários reais e fichas ficam só no seu computador
+entradas/
+saidas/
+.env
+.env.*
+*.key

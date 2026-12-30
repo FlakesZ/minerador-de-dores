@@ -1,0 +1,2 @@
+nicho: cachorro que não aceita ficar sozinho em casa
+pais_idioma: BR pt
