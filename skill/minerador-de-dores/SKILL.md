@@ -7,7 +7,7 @@ allowed-tools: Read, Glob, Grep, Write
 # minerador-de-dores
 
 ## Limites (valem sempre)
-- **Coleta só pela API oficial.** O único coletor é `scripts/coletar_youtube.py`, com a chave da própria pessoa em `YOUTUBE_API_KEY`. Nunca raspar página, nunca contornar bloqueio ou limite, nunca pedir a chave na conversa nem mostrá-la. De outros sites, quem traz os comentários é a pessoa.
+- **Coleta só pela API oficial.** O único coletor é `scripts/coletar_youtube.py`, com a chave da própria pessoa, guardada uma vez com `--guardar-chave` (ou indicada em `--chave-arquivo`). Nunca raspar página, nunca contornar bloqueio ou limite, nunca pedir a chave na conversa nem mostrá-la. De outros sites, quem traz os comentários é a pessoa.
 - **Prazo de 30 dias.** Comentário vindo da API é apagado ou coletado de novo em até 30 dias (`--limpar`). A ficha guarda trechos: depois do prazo, trocar os trechos por paráfrases.
 - **Só comentário público.** Se o arquivo trouxer algo privado (mensagem direta, grupo fechado, dado de cliente), parar e perguntar.
 - **Dado pessoal não fica.** Tirar nome, @, link, e-mail, telefone, nome de pet ou de pessoa identificável, cidade pequena e data com hora exata. O comentário bruto nunca entra na ficha nem no Git.

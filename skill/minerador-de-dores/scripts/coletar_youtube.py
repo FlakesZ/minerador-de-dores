@@ -2,13 +2,16 @@
 
 Uso:
   python coletar_youtube.py "cachorro que não fica sozinho" --videos 10 --por-video 50
+  python coletar_youtube.py --guardar-chave
   python coletar_youtube.py --limpar
 
-A chave vem da variável de ambiente YOUTUBE_API_KEY. Nome de autor, foto e link
-de perfil não são gravados. As pastas valem 30 dias; --limpar apaga as vencidas.
+A chave é guardada uma vez só, com --guardar-chave, num arquivo da sua pasta de
+usuário. Também valem --chave-arquivo e a variável YOUTUBE_API_KEY. Nome de
+autor, foto e link de perfil não são gravados. As pastas valem 30 dias; --limpar apaga as vencidas.
 """
 import argparse
 import datetime as dt
+import getpass
 import json
 import os
 import re
@@ -22,6 +25,7 @@ from pathlib import Path
 
 API = "https://www.googleapis.com/youtube/v3/"
 VALIDADE_DIAS = 30
+ARQUIVO_CHAVE = Path.home() / ".minerador-de-dores" / "youtube.key"
 
 
 class ErroAPI(Exception):
@@ -49,7 +53,38 @@ def chamar(recurso, parametros, chave):
         raise ErroAPI("rede", str(erro.reason)) from None
 
 
+def guardar_chave(destino=ARQUIVO_CHAVE, ler=getpass.getpass):
+    chave = ler("Cole a chave e tecle Enter (ela não aparece na tela): ").strip()
+    if not chave:
+        raise SystemExit("Chave vazia. Nada foi guardado.")
+    destino = Path(destino)
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_text(chave, encoding="utf-8")
+    try:
+        destino.chmod(0o600)
+    except OSError:
+        pass
+    return destino
+
+
+def achar_chave(arquivo=None, padrao=ARQUIVO_CHAVE):
+    """Ordem: arquivo indicado, variável de ambiente, arquivo guardado."""
+    if arquivo:
+        if not Path(arquivo).is_file():
+            raise SystemExit(f"Não achei o arquivo da chave: {arquivo}")
+        chave = Path(arquivo).read_text(encoding="utf-8-sig").strip()
+    else:
+        chave = os.environ.get("YOUTUBE_API_KEY", "").strip()
+        if not chave and Path(padrao).is_file():
+            chave = Path(padrao).read_text(encoding="utf-8-sig").strip()
+    if not chave:
+        raise SystemExit("Falta a chave. Rode uma vez: python coletar_youtube.py --guardar-chave")
+    return chave
+
+
 def tirar_dados_pessoais(texto):
+    texto = re.sub(r"(?i:\b(meu nome é|me chamo|eu sou [oa]|aqui é [oa]))\s+[A-ZÀ-Ý][\wÀ-ÿ]+(?:\s+[A-ZÀ-Ý][\wÀ-ÿ]+)*",
+                   r"\1 [nome]", texto)
     texto = re.sub(r"https?://\S+|www\.\S+", "[link]", texto)
     texto = re.sub(r"[\w.+-]+@[\w-]+\.[\w.-]+", "[e-mail]", texto)
     texto = re.sub(r"(?<!\w)@[\w.\-]+", "[perfil]", texto)
@@ -148,10 +183,15 @@ def principal():
     p.add_argument("--pais", default="BR")
     p.add_argument("--idioma", default="pt")
     p.add_argument("--raiz", default="entradas", help="pasta onde gravar")
+    p.add_argument("--guardar-chave", action="store_true", help="guarda a chave uma vez e sai")
+    p.add_argument("--chave-arquivo", help="arquivo de texto só com a chave")
     p.add_argument("--limpar", action="store_true", help="apaga as coletas vencidas e sai")
     a = p.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
+    if a.guardar_chave:
+        print(f"Chave guardada em {guardar_chave()}. Não precisa colar de novo.")
+        return
     if a.limpar:
         apagadas = limpar(a.raiz)
         print("Apagadas: " + ", ".join(apagadas) if apagadas else "Nada vencido.")
@@ -160,9 +200,7 @@ def principal():
         p.error("diga o nicho")
     if not 1 <= a.videos <= 50 or a.por_video < 1:
         p.error("use de 1 a 50 vídeos e pelo menos 1 comentário por vídeo")
-    chave = os.environ.get("YOUTUBE_API_KEY")
-    if not chave:
-        raise SystemExit("Falta a variável de ambiente YOUTUBE_API_KEY.")
+    chave = achar_chave(a.chave_arquivo)
     try:
         pasta, achados, avisos = coletar(a.nicho, a.videos, a.por_video, a.pais, a.idioma, a.raiz, chave)
     except ErroAPI as erro:

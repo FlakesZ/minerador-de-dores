@@ -35,7 +35,7 @@ cp -r minerador-de-dores/skill/minerador-de-dores ~/.claude/skills/
 ### Só dizendo o nicho
 
 1. No [Google Cloud](https://console.cloud.google.com/), crie um projeto, ative a **YouTube Data API v3** e crie uma chave de API restrita a ela.
-2. Guarde a chave na variável de ambiente `YOUTUBE_API_KEY`. Nunca a coloque em arquivo do repositório nem na conversa.
+2. Guarde a chave **uma vez**: `python skill/minerador-de-dores/scripts/coletar_youtube.py --guardar-chave`. Ela vai para um arquivo de texto na sua pasta de usuário, fora do repositório. Nunca a cole na conversa.
 3. Peça ao Claude: `minerar dores do nicho "cachorro que não fica sozinho"`.
 
 Para coletar sem o Claude, a partir da pasta do repositório:
@@ -80,9 +80,12 @@ python skill/minerador-de-dores/scripts/conferir_ficha.py exemplos/cachorro-sozi
 
 ## Estado
 
-v0.3. Primeira rodada real em 30/12/2026: 241 comentários de 9 vídeos.
+v0.4. Duas rodadas reais: 241 comentários sobre currículo e 489 sobre IA no trabalho.
 
-- **O que falhou:** o tema mais citado vinha inteiro de um vídeo só, e nada avisava. Agora a conferência avisa.
+- **O que incomodava:** era preciso colar a chave a cada rodada. Agora ela é guardada uma vez.
+- **O que escapou:** nome de quem se apresenta no comentário ("meu nome é…"). O coletor passou a tirar; outros jeitos de se apresentar ainda podem escapar.
+
+- **O que falhou na primeira:** o tema mais citado vinha inteiro de um vídeo só, e nada avisava. Agora a conferência avisa.
 - **O que ainda depende de julgamento:** a classificação é feita por um leitor só. Os scripts conferem contas, IDs e trechos, não se o tema foi bem escolhido.
 
 ## Licença

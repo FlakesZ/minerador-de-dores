@@ -2,6 +2,7 @@ import datetime as dt
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -84,6 +85,21 @@ class Coleta(unittest.TestCase):
             self.assertIn("apagar_ate: 2027-01-29", tudo)
             de_novo, _, _ = col.coletar("Cão só", 3, 50, "BR", "pt", d, "k", api_falsa, dt.date(2026, 12, 30))
             self.assertTrue(de_novo.name.endswith("_v2"))
+
+    def test_chave_guardada_uma_vez(self):
+        with tempfile.TemporaryDirectory() as d, unittest.mock.patch.dict("os.environ", {"YOUTUBE_API_KEY": ""}):
+            arq = Path(d) / "sub" / "k"
+            with self.assertRaises(SystemExit):
+                col.achar_chave(padrao=arq)
+            col.guardar_chave(arq, ler=lambda _: "  abc \n")
+            self.assertEqual(col.achar_chave(padrao=arq), "abc")
+            self.assertEqual(col.achar_chave(arquivo=arq, padrao=Path(d) / "nada"), "abc")
+
+    def test_tira_nome_de_quem_se_apresenta(self):
+        self.assertEqual(col.tirar_dados_pessoais("Oi, meu nome é João Silva tenho 8 anos"),
+                         "Oi, meu nome é [nome] tenho 8 anos")
+        self.assertEqual(col.tirar_dados_pessoais("me chamo Ana, tudo bem?"), "me chamo [nome], tudo bem?")
+        self.assertEqual(col.tirar_dados_pessoais("eu sou o melhor"), "eu sou o melhor")
 
     def test_limpar_so_o_vencido_e_so_o_que_criou(self):
         with tempfile.TemporaryDirectory() as d:
